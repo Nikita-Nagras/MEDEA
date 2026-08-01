@@ -2,9 +2,9 @@ import joblib
 
 class MEVector:
 
-    def __init__(self, text, vectorizer_path):
+    def __init__(self, text, vectorizer):
         self.text = text
-        self.vectorizer_path = vectorizer_path
+        self.vectorizer = vectorizer
         self.vector = None
 
     def transform(self):
@@ -13,5 +13,3 @@ class MEVector:
         )
 
         return self.vector
-
-    
