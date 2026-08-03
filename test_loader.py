@@ -1,4 +1,4 @@
-from utils.model_loader import load_supervised_models
+from backend.model_loader import load_supervised_models
 
 resources = load_supervised_models()
 
