@@ -13,6 +13,8 @@ class LinguisticProfile:
         )
 
         self.matched_features = defaultdict(Counter)
+        self.frequency_ratios = defaultdict(dict)
+        self.frequency_categories = defaultdict(dict)
 
         self.total_tokens = 0
         self.matched_tokens = 0
@@ -28,11 +30,9 @@ class LinguisticProfile:
 
                 self.matched_tokens += 1
 
-                questionnaire_ids = self.inverse_lookup[token]
+                questionnaire_id = self.inverse_lookup[token]["questionnaire"]
 
-                for item in questionnaire_ids:
-                    questionnaire_id = item["id"]
-                    self.matched_features[questionnaire_id][token] += 1
+                self.matched_features[questionnaire_id][token] += 1
 
         if self.total_tokens > 0:
             self.coverage = (
@@ -48,3 +48,45 @@ class LinguisticProfile:
             "Coverage (%)": round(self.coverage, 2),
             "Questionnaire items matched": len(self.matched_features)
         }
+
+    def calculate_frequency_ratios(self):
+
+        self.frequency_ratios = defaultdict(dict)
+
+        for questionnaire_id, forms in self.matched_features.items():
+
+            # Find the dominant form count
+            dominant_count = max(forms.values())
+
+            for form, count in forms.items():
+
+                ratio = count / dominant_count
+
+                self.frequency_ratios[questionnaire_id][form] = round(
+                    ratio,
+                    3
+                )
+
+        return self.frequency_ratios
+
+    def categorize_frequency(self):
+
+        for questionnaire_id, forms in self.frequency_ratios.items():
+
+            for form, ratio in forms.items():
+
+                if ratio == 1.0:
+                    category = "freq1"
+
+                elif ratio >= (1/3):
+                    category = "freq2"
+
+                elif ratio >= (1/30):
+                    category = "freq3"
+                    
+                else:
+                    category = "freq4"
+
+                self.frequency_categories[questionnaire_id][form] = category
+
+        return self.frequency_categories

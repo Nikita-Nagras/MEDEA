@@ -3904,7 +3904,11 @@ green_knight_poem.tokenize()
 green_knight_lp = LinguisticProfile(green_knight_poem.tokens)
 green_knight_lp.extract_features()
 
-print(logistic_result)
-print(mlp_result)
-print(svm_result)
-print(green_knight_lp.coverage_report())
+ratios = green_knight_lp.calculate_frequency_ratios()
+frequency_profile = green_knight_lp.categorize_frequency()
+
+print(frequency_profile["39"])
+print(frequency_profile["32"])
+
+print(ratios["39"])
+print(ratios["32"])
