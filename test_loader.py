@@ -3,6 +3,7 @@ from backend.logistic_backend import predict_logistic
 from backend.mlp_backend import predict_mlp
 from backend.svm_backend import predict_svm
 from metext import METext
+from linguistic_profile import LinguisticProfile
 
 bundle = load_supervised_models()
 
@@ -3898,6 +3899,12 @@ svm_result = predict_svm(
     green_knight_poem.cleaned_text
 )
 
+green_knight_poem.tokenize()
+
+green_knight_lp = LinguisticProfile(green_knight_poem.tokens)
+green_knight_lp.extract_features()
+
 print(logistic_result)
 print(mlp_result)
 print(svm_result)
+print(green_knight_lp.coverage_report())
