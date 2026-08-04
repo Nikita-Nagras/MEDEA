@@ -22,6 +22,12 @@ class METext:
         # Remove section headers like "§ 1. ..."
         text = re.sub(r'§\s*\d+.*?\.', '', text)
 
+        # Remove editorial page headers like "PAGE 12"
+        text = re.sub(r"\bPAGE\s*\d+\b", "", text)
+
+        # Remove editorial heading "description"
+        text = re.sub(r"\bdescription\b", "", text)
+
         # Remove odd separators
         text = text.replace("//", " ")
 
@@ -31,11 +37,11 @@ class METext:
         # Remove pilcrow symbols but preserve word boundaries
         text = text.replace("¶", " ")
 
-        # Collapse multiple spaces
-        text = re.sub(r"\s+", " ", text)
-
         # Remove punctuation
         text = re.sub(r"[^\w\s]", "", text)
+
+        # Collapse multiple spaces
+        text = re.sub(r"\s+", " ", text)
 
         self.cleaned_text = text.strip()
 

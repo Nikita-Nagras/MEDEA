@@ -1,5 +1,3 @@
-from model_loader import load_clustering_model, load_supervised_models
-
 def predict_logistic(model, text):
     vectorizer = model["vectorizer"]
     supervised_models = model["models"]
