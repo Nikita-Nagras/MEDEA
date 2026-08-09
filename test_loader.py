@@ -3,8 +3,8 @@ from backend.clustering_backend import find_nearest_profiles
 from backend.logistic_backend import predict_logistic, add_questionnaire_descriptions, aggregate_questionnaire_evidence, add_questionnaire_evidence
 from backend.mlp_backend import predict_mlp
 from backend.svm_backend import predict_svm
-from metext import METext
-from linguistic_profile import LinguisticProfile
+from backend.metext import METext
+from backend.linguistic_profile import LinguisticProfile
 from collections import Counter
 
 raw_text = """Perle, pleasaunte to prynces paye

@@ -3,6 +3,7 @@ from backend.model_loader import load_supervised_models
 from backend.logistic_backend import predict_logistic
 from backend.svm_backend import predict_svm
 from backend.mlp_backend import predict_mlp
+from backend.text_pipeline import prepare_text
 
 st.set_page_config(
     page_title="Middle English Dialect Analysis",
@@ -35,6 +36,8 @@ model = st.selectbox(
 )
 
 if st.button("Analyze"):
+
+    me_text, linguistic_profile = prepare_text(text)
 
     if model == "Logistic Regression":
 
