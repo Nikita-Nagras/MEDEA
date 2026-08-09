@@ -93,3 +93,31 @@ def get_svm_feature_evidence(
     )
 
     return evidence[:n]
+
+def aggregate_questionnaire_evidence(evidence):
+    aggregated = {}
+
+    for item in evidence:
+        contribution = item["contribution"]
+        ngram = item["ngram"]
+
+        for questionnaire_id, tokens in item["questionnaires"].items():
+
+            if questionnaire_id not in aggregated:
+                aggregated[questionnaire_id] = {
+                    "tokens": set(),
+                    "features": []
+                }
+
+            aggregated[questionnaire_id]["tokens"].update(tokens)
+
+            aggregated[questionnaire_id]["features"].append({
+                "ngram": ngram,
+                "contribution": float(contribution)
+            })
+
+    # Convert sets back to lists
+    for questionnaire_id, data in aggregated.items():
+        data["tokens"] = sorted(data["tokens"])
+
+    return aggregated
