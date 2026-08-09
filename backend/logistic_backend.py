@@ -12,13 +12,15 @@ questionnaire_path = os.path.join(
 with open(questionnaire_path, "r", encoding="utf-8") as f:
     questionnaire_lookup = json.load(f)
 
-def predict_logistic(model, text, tokens):
+def predict_logistic(model, text):
+    pseudo_text = text.pseudo_text
+    matched_features = text.matched_features
     vectorizer = model["vectorizer"]
     supervised_models = model["models"]
     logistic_model = supervised_models["Logistic Regression"]
 
     text_vector = vectorizer.transform(
-        [text]
+        [pseudo_text]
     )
 
     prediction = logistic_model.predict(text_vector)[0]
@@ -32,16 +34,13 @@ def predict_logistic(model, text, tokens):
         )
     }
 
-    evidence = []
-
-    if tokens is not None:
-        evidence = get_logistic_feature_evidence(
-            logistic_model,
-            vectorizer,
-            text_vector,
-            tokens,
-            n=5
-        )
+    evidence = get_logistic_feature_evidence(
+        logistic_model,
+        vectorizer,
+        text_vector,
+        matched_features,
+        n=5
+    )
 
 
     return {
@@ -54,7 +53,7 @@ def get_logistic_feature_evidence(
     logistic_model,
     vectorizer,
     text_vector,
-    tokens,
+    matched_features,
     n=10
 ):
     feature_names = vectorizer.get_feature_names_out()
@@ -69,30 +68,35 @@ def get_logistic_feature_evidence(
     # TF-IDF values for features actually present in this text
     feature_values = text_vector.toarray()[0]
 
-    # Contribution = TF-IDF value × model coefficient
+    # Contribution = TF-IDF × model coefficient
     contributions = feature_values * coefficients
 
-    # features that actually occur in the input
+    # Features that actually occur in the input
     present_indices = feature_values.nonzero()[0]
+
+    # Get unique eLALME-recognised forms
+    candidate_tokens = set()
+
+    for forms in matched_features.values():
+        candidate_tokens.update(forms.keys())
 
     evidence = []
 
     for index in present_indices:
+
         contribution = contributions[index]
 
-        # features supporting the prediction
+        # Features supporting the prediction
         if contribution <= 0:
             continue
 
         ngram = feature_names[index]
 
-        # char_wb can produce n-grams containing boundary spaces
-        searchable_ngram = ngram.strip()
-
+        # Preserve char_wb boundary spaces
         matching_tokens = sorted({
             token
-            for token in tokens
-            if searchable_ngram in token
+            for token in candidate_tokens
+            if ngram in f" {token} "
         })
 
         evidence.append({
@@ -103,7 +107,7 @@ def get_logistic_feature_evidence(
             "tokens": matching_tokens
         })
 
-    # strongest positive contributions first
+    # Strongest positive contributions first
     evidence.sort(
         key=lambda item: item["contribution"],
         reverse=True

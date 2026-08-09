@@ -1,11 +1,12 @@
 def predict_mlp(model, text):
+    pseudo_text = text.pseudo_text
     vectorizer = model["vectorizer"]
     supervised_models = model["models"]
     mlp_model = supervised_models["MLP"]
     label_encoder = model["mlp_encoder"]
 
     text_vector = vectorizer.transform(
-        [text]
+        [pseudo_text]
     )
 
     prediction_numeric = mlp_model.predict(

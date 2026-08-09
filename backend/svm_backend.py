@@ -13,13 +13,15 @@ with open(questionnaire_path, "r", encoding="utf-8") as f:
     questionnaire_lookup = json.load(f)
 
 
-def predict_svm(model, text, tokens):
+def predict_svm(model, text):
+    pseudo_text = text.pseudo_text
+    matched_features = text.matched_features
     vectorizer = model["vectorizer"]
     supervised_models = model["models"]
     svm_model = supervised_models["SVM"]
 
     text_vector = vectorizer.transform(
-        [text]
+        [pseudo_text]
     )
 
     prediction = svm_model.predict(
@@ -39,16 +41,14 @@ def predict_svm(model, text, tokens):
         )
     }
 
-    evidence = []
-
-    if tokens is not None:
-        evidence = get_svm_feature_evidence(
+    evidence = get_svm_feature_evidence(
             svm_model,
             vectorizer,
             text_vector,
-            tokens,
+            matched_features,
             n=5
         )
+
 
     return {
         "prediction": prediction,
@@ -60,7 +60,7 @@ def get_svm_feature_evidence(
     svm_model,
     vectorizer,
     text_vector,
-    tokens,
+    matched_features,
     n=10
 ):
     feature_names = vectorizer.get_feature_names_out()
@@ -76,9 +76,16 @@ def get_svm_feature_evidence(
 
     present_indices = feature_values.nonzero()[0]
 
+    # Get unique eLALME-recognised forms
+    candidate_tokens = set()
+
+    for forms in matched_features.values():
+        candidate_tokens.update(forms.keys())
+
     evidence = []
 
     for index in present_indices:
+
         contribution = contributions[index]
 
         # Only features supporting the prediction
@@ -86,12 +93,12 @@ def get_svm_feature_evidence(
             continue
 
         ngram = feature_names[index]
-        searchable_ngram = ngram.strip()
 
+        # Preserve char_wb word boundaries
         matching_tokens = sorted({
             token
-            for token in tokens
-            if searchable_ngram in token
+            for token in candidate_tokens
+            if ngram in f" {token} "
         })
 
         evidence.append({
