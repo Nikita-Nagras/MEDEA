@@ -20,6 +20,8 @@ class LinguisticProfile:
         self.matched_tokens = 0
         self.coverage = 0
 
+        self.pseudo_text = None
+
     def extract_features(self):
 
         self.total_tokens = len(self.tokens)
@@ -83,10 +85,35 @@ class LinguisticProfile:
 
                 elif ratio >= (1/30):
                     category = "freq3"
-                    
+
                 else:
                     category = "freq4"
 
                 self.frequency_categories[questionnaire_id][form] = category
 
         return self.frequency_categories
+
+    def create_pseudo_text(self):
+
+        weighted_tokens = []
+
+        weights = {
+            "freq1": 9,
+            "freq2": 4,
+            "freq3": 2,
+            "freq4": 1
+        }
+
+        for questionnaire_id, forms in self.frequency_categories.items():
+
+            for form, category in forms.items():
+
+                count = self.matched_features[questionnaire_id][form]
+
+                weighted_tokens.extend(
+                    [form] * (count * weights[category])
+                )
+
+        self.pseudo_text = " ".join(weighted_tokens)
+
+        return self.pseudo_text

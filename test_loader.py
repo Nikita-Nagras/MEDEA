@@ -1,11 +1,10 @@
-from backend.model_loader import load_supervised_models
+from backend.model_loader import load_supervised_models, load_training_data
 from backend.logistic_backend import predict_logistic
 from backend.mlp_backend import predict_mlp
 from backend.svm_backend import predict_svm
 from metext import METext
 from linguistic_profile import LinguisticProfile
-
-bundle = load_supervised_models()
+from collections import Counter
 
 raw_text = """Perle, pleasaunte to prynces paye
 To clanly clos in golde so clere,
@@ -3876,39 +3875,121 @@ He bryng vus to his blysse! AMEN.
 
 """
 
-pearl_poem = METext(raw_text)
+cursor_mundi_raw = """Þe First werk as ȝe herd me neuen,
+Godd wroght þe angelis of heuen,
+And sett þaim in his hey palais,
+Widuten pride to be in pais;
+For þis palays was sua riche
+As mighti king in his kingriche.
+He ordaned him tuine creature,
+To serue him in þat hali ture,
+þat suld be a numbre hale,
+And mani thousand to haue in tale.
+þe quilk tale nagat suld be mare,
+And nedeful bihoued it ware,
+þis numbrari he ordained þan,
+Suld be bath of angel and man.
+Worschipd wid to maner of schaft
+wald he be, þat king of craft,
+þat es wid angel þat es gostli,
+And wid man þat is bodili;
+If angelis wald he serued be
+þat ordris suld haue thrijs thre.
+He ches till him þat lauerd hend
+þat man suld be mad þe ordir tend,
+Bot þe angelis he wroght formast,
+Of all he gaf þaim pouste mast;
+Bot þou þai were bath fair and wise,
+Summe of less and sum of more prise,
+An gaf he mast to knaue and fele,
+If þat he couth haue born him wele,
+And sett him best in his halle,
+Of prince and sire of oþer all.
+And for he was sua wonþer light,
+Lucifer to name he hight.
+Quen he perceyued þus he þis
+þat he was ouerall oþer in bliss,
+Allas caytif he kneu him noght,
+þat god him seluen had him wroght;
+Ful soruful sau he þat tide
+Agaynes godd he takes a pride,
+Lightli he lete of ilka fere, [folio 4b:1]
+To god him seluen wald he be pere:
+Noght pere alon bot mekil mare,
+For vnder him he wald all were,
+And he himself þair comandour.
+Qua herd euer of a werr anttour, [[It may be for auttour, but cannot be for auctour]]
+þat he þat noght had bot of him,
+Again him suld becom sua grim.
+He said, "sett mi sete i sall
+Gaynis him þat es best of all,
+In þe north side sal it be sett,
+Seruise of me sal he non gett.
+Qui suld i him seruise ȝeilde?
+All sal be at mine aun weilde."
+Bot he was marrid of his mint,
+Ful sone he fand vnsterne stint,
+For langer þen he thoght þat pride,
+In heuen might he no langer abide,
+For in þat curte þat es so sclene [[sic]]
+May na filth duell widvten wene:
+Saint mychal for þair alder right
+Ras egaynes him forto fight,
+Gaynes him gaf he a batayl grim,
+vte of þat court he cast him.
+Lucifer first doune he broght,
+And siþen all þas to him held oght,
+And skourd þat court of þaim so clene
+þat siþen þair stede was neuer sene.
+þis was þe feind þat formast fell
+For his pride fra heuen to hell,
+Fra þan his name schangid was,
+Now es he cald foule sathanas;
+Fra ful hey he fell ful lawe,
+þat of his lauerd wild stand non awe,
+Widuten coueryng of his care,
+For merci getis he neuer mare;
+For god au noght giue him mercy,
+þat þar eftir wild noght cri.
+And þus he tint þat grete honour [folio 4b:2] ,
+þar badd he noght fulli on our,
+For alsua suith as he was made,
+He fel, was þar no langer bade.
+þe toþer angelis þat fell him wid,
+þe quilk forsok goddes grid,
+Efter þe will þai to him bare,
+Fell þai to hell, lesse and mare,
+Sum in þe aire & sum in þe lift,
+þar þai drey ful hard drift.
+þair þine þai bere apon þaim ay,
+And sua þai sal to domesday.
+Bot þos þat left [[MS.lest]] widuten wite,
+þai were confermed þare als tite,
+þai may neuermar hald to ill,
+Na mare þan wic may to gode will.
+þe numbre þat vte of heuen fell
+No tunge in erd noght can tell,
+Ne fra þat throne of þat bliss,
+Hou fer in to hell pitt es,
+Bot bede sais fra erd to heuen
+Is. vij. thousand ȝere and hundredis. vij.;
+Bi iornayis qua þat gang it may,
+Fourti mile euerilk a day
 
-pearl_poem.clean()
+"""
 
-green_knight_poem = METext(raw_gawain_text)
-
-green_knight_poem.clean()
-
-logistic_result = predict_logistic(
-    bundle,
-    green_knight_poem.cleaned_text
+from backend.model_loader import (
+    load_clustering_model,
+    load_training_data
 )
 
-mlp_result = predict_mlp(
-    bundle,
-    green_knight_poem.cleaned_text
+clustering_model = load_clustering_model()
+training_df = load_training_data()
+
+vectorizer = clustering_model["vectorizer"]
+
+training_vectors = vectorizer.transform(
+    training_df["text"]
 )
 
-svm_result = predict_svm(
-    bundle,
-    green_knight_poem.cleaned_text
-)
-
-green_knight_poem.tokenize()
-
-green_knight_lp = LinguisticProfile(green_knight_poem.tokens)
-green_knight_lp.extract_features()
-
-ratios = green_knight_lp.calculate_frequency_ratios()
-frequency_profile = green_knight_lp.categorize_frequency()
-
-print(frequency_profile["39"])
-print(frequency_profile["32"])
-
-print(ratios["39"])
-print(ratios["32"])
+print(training_vectors.shape)

@@ -1,6 +1,15 @@
 import joblib
 import os
+import pandas as pd
 
+def load_training_data():
+    base_path = os.path.dirname(os.path.abspath(__file__))
+
+    training_df = pd.read_csv(
+        os.path.join(base_path, "eLALME_training_data.csv")
+    )
+
+    return training_df
 
 def load_clustering_model():
     base_path = os.path.dirname(os.path.dirname(__file__))
