@@ -96,3 +96,22 @@ def get_logistic_feature_evidence(
     )
 
     return evidence[:n]
+
+def add_questionnaire_evidence(evidence, inverse_lookup):
+    for item in evidence:
+        questionnaire_items = {}
+
+        for token in item["tokens"]:
+            lookup = inverse_lookup.get(token)
+
+            if lookup is not None:
+                questionnaire_id = lookup["questionnaire"]
+
+                questionnaire_items.setdefault(
+                    questionnaire_id,
+                    []
+                ).append(token)
+
+        item["questionnaires"] = questionnaire_items
+
+    return evidence

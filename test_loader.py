@@ -1,6 +1,6 @@
 from backend.model_loader import load_supervised_models, load_training_data
 from backend.clustering_backend import find_nearest_profiles
-from backend.logistic_backend import predict_logistic
+from backend.logistic_backend import predict_logistic, add_questionnaire_evidence
 from backend.mlp_backend import predict_mlp
 from backend.svm_backend import predict_svm
 from metext import METext
@@ -4020,6 +4020,12 @@ print(
     ]
 )
 
-svm = predict_svm(bundle, cursor_mundi_lp.pseudo_text, cursor_mundi.tokens)
+logistic = predict_logistic(bundle, cursor_mundi_lp.pseudo_text, cursor_mundi.tokens)
 
-print(svm)
+logistic["evidence"] = add_questionnaire_evidence(
+    logistic["evidence"],
+    cursor_mundi_lp.inverse_lookup
+)
+
+for item in logistic["evidence"]:
+    print(item)
