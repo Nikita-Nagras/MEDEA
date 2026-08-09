@@ -1,3 +1,18 @@
+import json
+import os
+
+base_path = os.path.dirname(os.path.dirname(__file__))
+
+questionnaire_path = os.path.join(
+    base_path,
+    "backend",
+    "questionnaire_lookup.json"
+)
+
+with open(questionnaire_path, "r", encoding="utf-8") as f:
+    questionnaire_lookup = json.load(f)
+
+
 def predict_svm(model, text, tokens=None):
     vectorizer = model["vectorizer"]
     supervised_models = model["models"]
@@ -121,3 +136,19 @@ def aggregate_questionnaire_evidence(evidence):
         data["tokens"] = sorted(data["tokens"])
 
     return aggregated
+
+def add_questionnaire_descriptions(aggregated_evidence):
+    for questionnaire_id, data in aggregated_evidence.items():
+
+        json_id = f"#{questionnaire_id}"
+
+        questionnaire = questionnaire_lookup.get(json_id)
+
+        if questionnaire is not None:
+            data["description"] = (
+                questionnaire["label"]["plain"]
+            )
+        else:
+            data["description"] = None
+
+    return aggregated_evidence
