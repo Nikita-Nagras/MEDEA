@@ -1,5 +1,4 @@
-from model_loader import load_clustering_model, load_supervised_models
-
+from sklearn.metrics.pairwise import cosine_similarity
 
 def cluster(model, text):
     vectorizer = model["vectorizer"]
@@ -16,4 +15,30 @@ def cluster(model, text):
         "cluster": cluster_id,
         "description": cluster_mapping[cluster_id]
     }
+
+def find_nearest_profiles(model, training_df, training_vectors, text, n=5):
+    vectorizer = model["vectorizer"]
+
+    # Transform the new text using the existing fitted vectorizer
+    text_vector = vectorizer.transform([text])
+
+    # Compare the input against every training profile
+    similarities = cosine_similarity(
+        text_vector,
+        training_vectors
+    )[0]
+
+    # Get indices of the n highest similarities
+    nearest_indices = similarities.argsort()[-n:][::-1]
+
+    # Retrieve the corresponding profiles
+    results = training_df.iloc[nearest_indices].copy()
+
+    # Add similarity score
+    results["similarity"] = (
+        similarities[nearest_indices] * 100
+    ).round(2)
+
+    return results
+
 

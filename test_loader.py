@@ -1,4 +1,5 @@
 from backend.model_loader import load_supervised_models, load_training_data
+from backend.clustering_backend import find_nearest_profiles
 from backend.logistic_backend import predict_logistic
 from backend.mlp_backend import predict_mlp
 from backend.svm_backend import predict_svm
@@ -3978,6 +3979,15 @@ Fourti mile euerilk a day
 
 """
 
+cursor_mundi = METext(cursor_mundi_raw)
+cursor_mundi.clean()
+cursor_mundi.tokenize()
+cursor_mundi_lp = LinguisticProfile(cursor_mundi.tokens)
+cursor_mundi_lp.extract_features()
+cursor_mundi_lp.calculate_frequency_ratios()
+cursor_mundi_lp.categorize_frequency()
+cursor_mundi_lp.create_pseudo_text()
+
 from backend.model_loader import (
     load_clustering_model,
     load_training_data
@@ -3993,3 +4003,17 @@ training_vectors = vectorizer.transform(
 )
 
 print(training_vectors.shape)
+
+nearest = find_nearest_profiles(
+    clustering_model,
+    training_df,
+    training_vectors,
+    cursor_mundi_lp.pseudo_text,
+    n=5
+)
+
+print(
+    nearest[
+        ["filename", "county", "cluster", "similarity"]
+    ]
+)
