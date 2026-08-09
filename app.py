@@ -1,10 +1,16 @@
 import streamlit as st
+from backend.model_loader import load_supervised_models
+from backend.logistic_backend import predict_logistic
+from backend.svm_backend import predict_svm
+from backend.mlp_backend import predict_mlp
 
 st.set_page_config(
     page_title="Middle English Dialect Analysis",
     page_icon="📜",
     layout="wide"
 )
+
+supervised_model = load_supervised_models()
 
 st.title("📜 Middle English Dialect Analysis Tool")
 
@@ -29,8 +35,26 @@ model = st.selectbox(
 )
 
 if st.button("Analyze"):
-    st.write("Text received:")
-    st.write(text)
 
-    st.write("Model selected:")
-    st.write(model)
+    if model == "Logistic Regression":
+
+        result = predict_logistic(
+            supervised_model,
+            text
+        )
+
+    elif model == "Support Vector Machine (SVM)":
+
+        result = predict_svm(
+            supervised_model,
+            text
+        )
+
+    elif model == "MLP Classifier":
+
+        result = predict_mlp(
+            supervised_model,
+            text
+        )
+
+    st.write(result)
