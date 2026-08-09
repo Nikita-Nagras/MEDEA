@@ -1,4 +1,4 @@
-def predict_svm(model, text):
+def predict_svm(model, text, tokens=None):
     vectorizer = model["vectorizer"]
     supervised_models = model["models"]
     svm_model = supervised_models["SVM"]
@@ -24,7 +24,72 @@ def predict_svm(model, text):
         )
     }
 
+    evidence = []
+
+    if tokens is not None:
+        evidence = get_svm_feature_evidence(
+            svm_model,
+            vectorizer,
+            text_vector,
+            tokens,
+            n=5
+        )
+
     return {
         "prediction": prediction,
-        "boundary_scores": boundary_scores
+        "boundary_scores": boundary_scores,
+        "evidence": evidence
     }
+
+def get_svm_feature_evidence(
+    svm_model,
+    vectorizer,
+    text_vector,
+    tokens,
+    n=10
+):
+    feature_names = vectorizer.get_feature_names_out()
+
+    predicted_class = svm_model.predict(text_vector)[0]
+    class_index = list(svm_model.classes_).index(predicted_class)
+
+    coefficients = svm_model.coef_[class_index]
+
+    feature_values = text_vector.toarray()[0]
+
+    contributions = feature_values * coefficients
+
+    present_indices = feature_values.nonzero()[0]
+
+    evidence = []
+
+    for index in present_indices:
+        contribution = contributions[index]
+
+        # Only features supporting the prediction
+        if contribution <= 0:
+            continue
+
+        ngram = feature_names[index]
+        searchable_ngram = ngram.strip()
+
+        matching_tokens = sorted({
+            token
+            for token in tokens
+            if searchable_ngram in token
+        })
+
+        evidence.append({
+            "ngram": ngram,
+            "tfidf": round(float(feature_values[index]), 4),
+            "coefficient": round(float(coefficients[index]), 4),
+            "contribution": round(float(contribution), 4),
+            "tokens": matching_tokens
+        })
+
+    evidence.sort(
+        key=lambda item: item["contribution"],
+        reverse=True
+    )
+
+    return evidence[:n]

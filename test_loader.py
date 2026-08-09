@@ -3993,6 +3993,8 @@ from backend.model_loader import (
     load_training_data
 )
 
+bundle = load_supervised_models()
+
 clustering_model = load_clustering_model()
 training_df = load_training_data()
 
@@ -4017,3 +4019,7 @@ print(
         ["filename", "county", "cluster", "similarity"]
     ]
 )
+
+svm = predict_svm(bundle, cursor_mundi_lp.pseudo_text, cursor_mundi.tokens)
+
+print(svm)
