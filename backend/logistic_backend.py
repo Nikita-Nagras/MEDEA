@@ -12,7 +12,7 @@ questionnaire_path = os.path.join(
 with open(questionnaire_path, "r", encoding="utf-8") as f:
     questionnaire_lookup = json.load(f)
 
-def predict_logistic(model, text, tokens=None):
+def predict_logistic(model, text, tokens):
     vectorizer = model["vectorizer"]
     supervised_models = model["models"]
     logistic_model = supervised_models["Logistic Regression"]

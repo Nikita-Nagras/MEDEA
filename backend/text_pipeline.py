@@ -1,5 +1,5 @@
-from metext import METext
-from linguistic_profile import LinguisticProfile
+from backend.metext import METext
+from backend.linguistic_profile import LinguisticProfile
 
 
 def prepare_text(raw_text):

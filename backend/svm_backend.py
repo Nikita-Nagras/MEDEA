@@ -13,7 +13,7 @@ with open(questionnaire_path, "r", encoding="utf-8") as f:
     questionnaire_lookup = json.load(f)
 
 
-def predict_svm(model, text, tokens=None):
+def predict_svm(model, text, tokens):
     vectorizer = model["vectorizer"]
     supervised_models = model["models"]
     svm_model = supervised_models["SVM"]

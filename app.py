@@ -43,14 +43,16 @@ if st.button("Analyze"):
 
         result = predict_logistic(
             supervised_model,
-            text
+            linguistic_profile.pseudo_text,
+            linguistic_profile.tokens
         )
 
     elif model == "Support Vector Machine (SVM)":
 
         result = predict_svm(
             supervised_model,
-            text
+            linguistic_profile.pseudo_text,
+            linguistic_profile.tokens
         )
 
     elif model == "MLP Classifier":
