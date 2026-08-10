@@ -8,7 +8,43 @@ class METext:
         self.ngrams = None
 
     def clean(self):
-        text = self.raw_text.lower()
+        text = self.raw_text
+
+        # Remove unwanted lines before flattening the text
+        lines = text.splitlines()
+
+        cleaned_lines = []
+
+        for line in lines:
+            stripped = line.strip()
+
+            # Skip empty lines
+            if not stripped:
+                continue
+
+            # Remove lines containing only numbers
+            if re.fullmatch(r"\d+", stripped):
+                continue
+
+            # Remove lines containing only one word
+            if len(stripped.split()) == 1:
+                continue
+
+            # Remove lines written entirely in capital letters
+            letters = re.findall(r"[A-Za-z]", stripped)
+
+            if letters and all(
+                letter.isupper()
+                for letter in letters
+            ):
+                continue
+
+            cleaned_lines.append(line)
+
+        text = "\n".join(cleaned_lines)
+
+        # Convert to lowercase
+        text = text.lower()
 
         # Replace line breaks with spaces
         text = text.replace("\n", " ")
@@ -23,7 +59,7 @@ class METext:
         text = re.sub(r'§\s*\d+.*?\.', '', text)
 
         # Remove editorial page headers like "PAGE 12"
-        text = re.sub(r"\bPAGE\s*\d+\b", "", text)
+        text = re.sub(r"\bpage\s*\d+\b", "", text)
 
         # Remove editorial heading "description"
         text = re.sub(r"\bdescription\b", "", text)
@@ -36,6 +72,9 @@ class METext:
 
         # Remove pilcrow symbols but preserve word boundaries
         text = text.replace("¶", " ")
+
+        # Remove numbers
+        text = re.sub(r"\b\d+\b", "", text)
 
         # Remove punctuation
         text = re.sub(r"[^\w\s]", "", text)
