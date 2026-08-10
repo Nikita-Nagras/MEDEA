@@ -1,18 +1,19 @@
 from sklearn.metrics.pairwise import cosine_similarity
 
 def cluster(model, text):
+    pseudo_text = text.pseudo_text
     vectorizer = model["vectorizer"]
     kmeans_model = model["model"]
     cluster_mapping = model["cluster_mapping"]
 
     text_vector = vectorizer.transform(
-        [text]
+        [pseudo_text]
     )
 
     cluster_id = kmeans_model.predict(text_vector)[0]
 
     return {
-        "cluster": cluster_id,
+        "prediction": cluster_id,
         "description": cluster_mapping[cluster_id]
     }
 
@@ -40,5 +41,3 @@ def find_nearest_profiles(model, training_df, training_vectors, text, n=5):
     ).round(2)
 
     return results
-
-

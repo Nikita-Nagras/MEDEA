@@ -11,6 +11,12 @@ def load_training_data():
 
     return training_df
 
+def load_training_vectors(vectorizer, training_df):
+    training_vectors = vectorizer.transform(
+    training_df["text"]
+)
+    return training_vectors
+
 def load_clustering_model():
     base_path = os.path.dirname(os.path.dirname(__file__))
 
