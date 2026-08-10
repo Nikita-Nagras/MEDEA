@@ -61,6 +61,17 @@ class METext:
         # Remove editorial page headers like "PAGE 12"
         text = re.sub(r"\bpage\s*\d+\b", "", text)
 
+        text = re.sub(
+            r"\bcapitulum\s+(?:[ivxlcdm]+|\d+)\b",
+            "",
+            text
+        )
+        # Remove line references like "Line343", "Line 343", etc.
+        text = re.sub(r"\bline\s*\d+\b", "", text)
+
+        # Remove "View Page"
+        text = re.sub(r"\bview\s+page\b", "", text)
+
         # Remove editorial heading "description"
         text = re.sub(r"\bdescription\b", "", text)
 
