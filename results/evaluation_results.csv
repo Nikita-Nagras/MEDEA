@@ -1,0 +1,11 @@
+text,logistic_prediction,logistic_confidence,svm_prediction,svm_score,mlp_prediction,mlp_confidence,cluster,cluster_description,nearest_1,nearest_2,nearest_3
+paston.txt,SOUTHERN,26.29,WEST_MIDLANDS,-0.481,EAST_MIDLANDS,26.2,2,Northern-oriented with West Midlands influence,NORTHAMPTONSHIRE,SOMERSET,NORFOLK
+metham.txt,EAST_MIDLANDS,27.44,EAST_MIDLANDS,-0.308,EAST_MIDLANDS,26.93,3,East Midlands-oriented with Southern and West Midlands influence,NORTHAMPTONSHIRE,SOMERSET,WILTSHIRE
+stonor.txt,WEST_MIDLANDS,28.1,WEST_MIDLANDS,-0.376,WEST_MIDLANDS,25.33,2,Northern-oriented with West Midlands influence,WARWICKSHIRE,NORTHAMPTONSHIRE,GLOUCESTERSHIRE
+lydgate.txt,SOUTHERN,26.74,SOUTHERN,-0.378,WEST_MIDLANDS,25.78,3,East Midlands-oriented with Southern and West Midlands influence,SOMERSET,NORTHAMPTONSHIRE,WILTSHIRE
+townley.txt,NORTHERN,28.92,NORTHERN,-0.361,EAST_MIDLANDS,28.0,3,East Midlands-oriented with Southern and West Midlands influence,SOMERSET,SHROPSHIRE,NORFOLK
+oseney.txt,SOUTHERN,29.47,SOUTHERN,-0.317,WEST_MIDLANDS,24.95,2,Northern-oriented with West Midlands influence,SOMERSET,WARWICKSHIRE,NORTHAMPTONSHIRE
+malory.txt,WEST_MIDLANDS,29.87,WEST_MIDLANDS,-0.38,WEST_MIDLANDS,28.27,3,East Midlands-oriented with Southern and West Midlands influence,SOMERSET,NORTHAMPTONSHIRE,WARWICKSHIRE
+hardyng.txt,WEST_MIDLANDS,26.33,WEST_MIDLANDS,-0.464,WEST_MIDLANDS,26.38,3,East Midlands-oriented with Southern and West Midlands influence,SOMERSET,RUTLAND,NORTHAMPTONSHIRE
+pearl.txt,WEST_MIDLANDS,32.39,WEST_MIDLANDS,-0.146,WEST_MIDLANDS,30.31,1,Southern-oriented with West Midlands influence,CHESHIRE,LINCOLNSHIRE,HEREFORDSHIRE
+godstow.txt,NORTHERN,26.02,SOUTHERN,-0.351,WEST_MIDLANDS,23.0,2,Northern-oriented with West Midlands influence,WARWICKSHIRE,GLOUCESTERSHIRE,RUTLAND

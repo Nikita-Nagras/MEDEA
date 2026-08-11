@@ -86,7 +86,7 @@ def evaluate_texts(texts):
                 max(mlp["certainty"].values()),
 
             "cluster":
-                cluster_result["cluster"],
+                cluster_result["prediction"],
 
             "cluster_description":
                 cluster_result["description"],
