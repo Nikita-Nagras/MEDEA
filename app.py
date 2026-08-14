@@ -70,7 +70,7 @@ def display_clustering_results(
     )
 
     display_df = nearest_profiles[
-        ["filename", "county", "cluster", "similarity"]
+        ["manuscript", "county", "cluster", "similarity"]
     ].copy()
 
     display_df["cluster"] = display_df["cluster"].map(cluster_mapping)
