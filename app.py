@@ -6,6 +6,14 @@ from backend.svm_backend import predict_svm
 from backend.mlp_backend import predict_mlp
 from backend.text_pipeline import prepare_text
 
+cluster_mapping = {
+    0: "Broadly Midlands (West and East)",
+    1: "Southern-oriented with West Midlands influence",
+    2: "Northern-oriented with West Midlands influence",
+    3: "East Midlands-oriented with Southern and West Midlands influence",
+    4: "Northern-oriented with East Midlands influence"
+}
+
 st.set_page_config(
     page_title="Middle English Dialect Analysis",
     page_icon="📜",
@@ -35,7 +43,7 @@ def display_clustering_results(
     # Cluster assignment
     # -------------------------
 
-    cluster_id = cluster_result["cluster"]
+    cluster_id = cluster_result["prediction"]
     cluster_description = cluster_result["description"]
 
     st.subheader("Cluster Assignment")
@@ -64,6 +72,8 @@ def display_clustering_results(
     display_df = nearest_profiles[
         ["filename", "county", "cluster", "similarity"]
     ].copy()
+
+    display_df["cluster"] = display_df["cluster"].map(cluster_mapping)
 
     display_df.columns = [
         "Profile",
